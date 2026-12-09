@@ -792,7 +792,6 @@
     </div>
     <div class="denom-grid" id="denomGrid"></div>
     <div style="display:flex; gap:8px; margin-top:12px;">
-      <button class="btn btn-outline btn-sm" style="flex:1;" onclick="setPresetDrawer()">標準セットに戻す</button>
       <button class="btn btn-danger btn-sm" style="flex:1;" onclick="clearDrawer()">枚数を0にする</button>
     </div>
     <button type="button" class="btn btn-primary btn-sm" style="width:100%; margin-top:8px;" onclick="setOpeningCashFromDrawer()">💰 現在の金額を「釣り銭準備金」として確定</button>
@@ -2416,17 +2415,6 @@ async function setDrawerCount(denom, val) {
   renderAll();
 }
 
-async function setPresetDrawer() {
-  state.drawer = {
-    10000: 0, 5000: 2, 2000: 0, 1000: 20, 500: 20, 100: 30,
-    50: state.useSmallCoins ? 10 : 0,
-    10: state.useSmallCoins ? 10 : 0
-  };
-  state.openingCash = getDrawerCashTotal();
-  await saveState();
-  renderAll();
-}
-
 async function clearDrawer() {
   if (!confirm('レジ内の枚数をすべて0にしますか？')) return;
   FULL_ALL_DENOMS.forEach(d => state.drawer[d] = 0);
@@ -2916,7 +2904,7 @@ async function resetSalesOnly() {
 }
 
 async function resetAllData() {
-  if (!confirm('【警告】登録商品・売上履歴・金庫枚数・売り子メモなど、すべてのデータを消去して初期状態に戻します。本当によろしいですか？（※必要に応じて先にJSON書出を行ってください）')) return;
+  if (!confirm('【警告】登録商品・売上履歴・金庫枚数・売り子メモなど、すべてのデータを消去して初期状態に戻します。本当によろしいですか？')) return;
   try {
     localStorage.removeItem(LEGACY_STORAGE_KEY);
   } catch (_) {}
