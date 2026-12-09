@@ -948,6 +948,7 @@
         <button class="btn btn-outline btn-sm" style="flex:1;" onclick="loadSampleData()">サンプル復元</button>
         <button class="btn btn-danger btn-sm" style="flex:1;" onclick="resetSalesOnly()">売上履歴のみ消去</button>
       </div>
+      <button type="button" class="btn btn-danger btn-sm" style="width:100%; margin-top:8px;" onclick="resetAllData()">全データ初期化（空にする）</button>
     </div>
   </details>
 </div>
@@ -2910,6 +2911,25 @@ async function loadSampleData() {
 async function resetSalesOnly() {
   if (!confirm('売上履歴のみを消去しますか？')) return;
   state.sales = [];
+  await saveState();
+  renderAll();
+}
+
+async function resetAllData() {
+  if (!confirm('【警告】登録商品・売上履歴・金庫枚数・売り子メモなど、すべてのデータを消去して初期状態に戻します。本当によろしいですか？（※必要に応じて先にJSON書出を行ってください）')) return;
+  try {
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch (_) {}
+  state = getInitialData();
+  cart = {};
+  receivedDenoms = {};
+  paymentMethod = 'cash';
+  activeOwnerFilter = '';
+  tempNewImage = null;
+  const closingInput = document.getElementById('closingActualInput');
+  if (closingInput) closingInput.value = '';
+  const jsonStatus = document.getElementById('jsonImportStatus');
+  if (jsonStatus) jsonStatus.textContent = '';
   await saveState();
   renderAll();
 }
