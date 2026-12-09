@@ -1146,13 +1146,13 @@ function normalizePaymentMethod(pm) {
 }
 
 let state = {
-  eventName: 'サンプル即売会 2026',
+  eventName: '即売会レジ',
   p2pNote: '',
   staffMemo: [],
   openingCash: null,
   useSmallCoins: false,
   keepAwake: true,
-  drawer: { 10000: 0, 5000: 2, 2000: 0, 1000: 15, 500: 20, 100: 30, 50: 0, 10: 0 },
+  drawer: { 10000: 0, 5000: 0, 2000: 0, 1000: 0, 500: 0, 100: 0, 50: 0, 10: 0 },
   products: [],
   sales: []
 };
@@ -1415,6 +1415,20 @@ function makeSampleSvg(bg, title, sub) {
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
+function getInitialData() {
+  return {
+    eventName: '即売会レジ',
+    p2pNote: '',
+    staffMemo: [],
+    openingCash: null,
+    useSmallCoins: false,
+    keepAwake: true,
+    drawer: { 10000: 0, 5000: 0, 2000: 0, 1000: 0, 500: 0, 100: 0, 50: 0, 10: 0 },
+    products: [],
+    sales: []
+  };
+}
+
 function getDefaultData() {
   return {
     eventName: 'サンプル即売会 2026',
@@ -1437,7 +1451,7 @@ function getDefaultData() {
 }
 
 function normalizeState(loaded) {
-  if (!loaded || typeof loaded !== 'object') return getDefaultData();
+  if (!loaded || typeof loaded !== 'object') return getInitialData();
   if (typeof loaded.eventName !== 'string') loaded.eventName = '';
   if (typeof loaded.p2pNote !== 'string') loaded.p2pNote = '';
   loaded.staffMemo = normalizeStaffMemo(loaded.staffMemo);
@@ -1467,14 +1481,14 @@ async function loadState() {
       await saveState();
       return;
     }
-    state = getDefaultData();
+    state = getInitialData();
     await saveState();
   } catch (e) {
     try {
       const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
-      state = raw ? normalizeState(JSON.parse(raw)) : getDefaultData();
+      state = raw ? normalizeState(JSON.parse(raw)) : getInitialData();
     } catch (_) {
-      state = getDefaultData();
+      state = getInitialData();
     }
   }
 }
@@ -1988,6 +2002,10 @@ function renderPos() {
 
   const grid = document.getElementById('productGrid');
   grid.innerHTML = '';
+
+  if (state.products.length === 0) {
+    grid.innerHTML = '<div class="memo-empty" style="grid-column: 1 / -1;">まだ商品が登録されていません。「商品登録」タブから頒布物を追加してください。</div>';
+  }
 
   state.products.forEach(p => {
     const itemOwner = (p.owner || '').trim();
@@ -2786,7 +2804,12 @@ async function voidSale(saleId) {
 function renderManage() {
   document.getElementById('eventNameInput').value = state.eventName;
   document.getElementById('p2pNoteInput').value = state.p2pNote || '';
-  document.getElementById('manageItemList').innerHTML = state.products.map(p => {
+  const manageList = document.getElementById('manageItemList');
+  if (state.products.length === 0) {
+    manageList.innerHTML = '<div style="font-size:13px; color:var(--sub);">まだ商品が登録されていません。上の「新規商品の追加」から追加してください。</div>';
+    return;
+  }
+  manageList.innerHTML = state.products.map(p => {
     const thumb = p.img
       ? `<img class="mini-thumb" src="${p.img}" alt="">`
       : `<div class="mini-thumb">なし</div>`;
